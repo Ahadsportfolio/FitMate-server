@@ -1,12 +1,40 @@
 import 'dotenv/config';
 import express from 'express';
+import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import { ApiError, errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 
 const app = express();
 
+function parseAllowedOrigins() {
+  const raw = process.env.CORS_ORIGINS || process.env.CLIENT_URL || 'http://localhost:3000';
+  return raw
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+}
+
 app.use(helmet());
 app.use(morgan('dev'));
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin) {
+        return callback(null, true);
+      }
+      const allowed = parseAllowedOrigins();
+      if (allowed.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new ApiError(403, `Origin ${origin} is not allowed by CORS`));
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
+);
+
 app.use(express.json());
 
 app.get('/api/health', (_req, res) => {
@@ -19,5 +47,8 @@ app.get('/api/health', (_req, res) => {
     },
   });
 });
+
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;
