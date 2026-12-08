@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import { verifyToken } from './middlewares/auth.js';
 import { ApiError, errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 
 const app = express();
@@ -45,6 +46,13 @@ app.get('/api/health', (_req, res) => {
       service: 'fixmate-server',
       timestamp: new Date().toISOString(),
     },
+  });
+});
+
+app.get('/api/auth/me', verifyToken, (req, res) => {
+  res.status(200).json({
+    success: true,
+    data: req.user,
   });
 });
 
