@@ -101,7 +101,7 @@ function parseServiceFields(body, { partial = false } = {}) {
         }
         if (
           imageUrl.protocol !== 'https:' ||
-          imageUrl.hostname !== 'i.ibb.co'
+          !['i.ibb.co', 'i.ibb.co.com'].includes(imageUrl.hostname)
         ) {
           throw new ApiError(400, 'Image URL must be an ImgBB HTTPS URL');
         }

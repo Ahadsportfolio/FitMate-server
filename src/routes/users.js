@@ -5,7 +5,11 @@ import { ApiError } from '../middlewares/errorHandler.js';
 
 const router = Router();
 const PROFILE_FIELDS = new Set(['name', 'phone', 'area', 'bio', 'image']);
-const PROFILE_IMAGE_HOSTS = new Set(['i.ibb.co', 'lh3.googleusercontent.com']);
+const PROFILE_IMAGE_HOSTS = new Set([
+  'i.ibb.co',
+  'i.ibb.co.com',
+  'lh3.googleusercontent.com',
+]);
 
 function getTrimmedString(value, field, minLength, maxLength) {
   if (typeof value !== 'string') {
