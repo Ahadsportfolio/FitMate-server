@@ -9,6 +9,7 @@ import servicesRouter from './routes/services.js';
 import bookingsRouter from './routes/bookings.js';
 import usersRouter from './routes/users.js';
 import statsRouter from './routes/stats.js';
+import adminRouter from './routes/admin.js';
 
 const app = express();
 
@@ -64,6 +65,7 @@ app.use('/api/services', servicesRouter);
 app.use('/api/bookings', bookingsRouter);
 app.use('/api/users', usersRouter);
 app.use('/api/stats', statsRouter);
+app.use('/api/admin', adminRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

@@ -1,6 +1,10 @@
 import { Router } from 'express';
 import { getCollections } from '../db/mongo.js';
-import { verifyCustomer, verifyToken } from '../middlewares/auth.js';
+import {
+  verifyCustomer,
+  verifyTechnician,
+  verifyToken,
+} from '../middlewares/auth.js';
 
 const router = Router();
 const ACTIVE_STATUSES = ['requested', 'accepted', 'in-progress'];
@@ -130,6 +134,143 @@ router.get('/customer', verifyToken, verifyCustomer, async (req, res, next) => {
           amount: spendByMonth.get(month.key) || 0,
         })),
         recentBookings,
+      },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/technician', verifyToken, verifyTechnician, async (req, res, next) => {
+  try {
+    const { services, bookings, payments } = await getCollections();
+    const techFilter = { technicianEmail: req.user.email };
+    const now = new Date();
+    const months = getRecentMonths(now);
+    const firstMonth = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - MONTH_COUNT + 1, 1)
+    );
+
+    const [
+      totalServices,
+      approvedServices,
+      pendingRequests,
+      completedJobs,
+      statusRows,
+      earningRows,
+      totalEarningsRows,
+      recentBookings,
+    ] = await Promise.all([
+      services.countDocuments(techFilter),
+      services.countDocuments({ ...techFilter, approvalStatus: 'approved' }),
+      bookings.countDocuments({ ...techFilter, status: 'requested' }),
+      bookings.countDocuments({ ...techFilter, status: 'completed' }),
+      bookings
+        .aggregate([
+          { $match: techFilter },
+          { $group: { _id: '$status', count: { $sum: 1 } } },
+          { $sort: { _id: 1 } },
+        ])
+        .toArray(),
+      payments
+        .aggregate([
+          {
+            $match: {
+              ...techFilter,
+              paymentStatus: 'paid',
+              paidAt: { $gte: firstMonth, $type: 'date' },
+            },
+          },
+          {
+            $group: {
+              _id: {
+                $dateToString: {
+                  format: '%Y-%m',
+                  date: '$paidAt',
+                  timezone: 'UTC',
+                },
+              },
+              amount: { $sum: { $ifNull: ['$amount', 0] } },
+            },
+          },
+        ])
+        .toArray(),
+      payments
+        .aggregate([
+          { $match: { ...techFilter, paymentStatus: 'paid' } },
+          {
+            $group: {
+              _id: null,
+              totalEarnings: { $sum: { $ifNull: ['$amount', 0] } },
+            },
+          },
+        ])
+        .toArray(),
+      bookings
+        .find(techFilter, {
+          projection: {
+            serviceId: 1,
+            serviceTitle: 1,
+            customerName: 1,
+            preferredDate: 1,
+            basePrice: 1,
+            finalAmount: 1,
+            status: 1,
+            paymentStatus: 1,
+            createdAt: 1,
+          },
+        })
+        .sort({ createdAt: -1 })
+        .limit(5)
+        .toArray(),
+    ]);
+
+    const earningsByMonth = new Map(
+      earningRows.map((row) => [row._id, Number(row.amount) || 0])
+    );
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        summary: {
+          totalServices,
+          approvedServices,
+          pendingRequests,
+          completedJobs,
+          totalEarnings: Number(totalEarningsRows[0]?.totalEarnings) || 0,
+        },
+        statusCounts: statusRows.map(({ _id, count }) => ({
+          status: _id || 'unknown',
+          count,
+        })),
+        monthlyEarnings: months.map((month) => ({
+          ...month,
+          amount: Number((earningsByMonth.get(month.key) || 0).toFixed(2)),
+        })),
+        recentBookings,
+      },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/public', async (_req, res, next) => {
+  try {
+    const { services, users, bookings } = await getCollections();
+    const [approvedServices, verifiedTechnicians, completedRepairs] =
+      await Promise.all([
+        services.countDocuments({ approvalStatus: 'approved', isAvailable: true }),
+        users.countDocuments({ role: 'technician' }),
+        bookings.countDocuments({ status: 'completed' }),
+      ]);
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        approvedServices,
+        verifiedTechnicians,
+        completedRepairs,
       },
     });
   } catch (err) {
