@@ -10,6 +10,8 @@ import bookingsRouter from './routes/bookings.js';
 import usersRouter from './routes/users.js';
 import statsRouter from './routes/stats.js';
 import adminRouter from './routes/admin.js';
+import paymentsRouter from './routes/payments.js';
+import webhooksRouter from './routes/webhooks.js';
 
 const app = express();
 
@@ -41,6 +43,7 @@ app.use(
   })
 );
 
+app.use('/api/webhooks', webhooksRouter);
 app.use(express.json());
 
 app.get('/api/health', (_req, res) => {
@@ -66,6 +69,7 @@ app.use('/api/bookings', bookingsRouter);
 app.use('/api/users', usersRouter);
 app.use('/api/stats', statsRouter);
 app.use('/api/admin', adminRouter);
+app.use('/api/payments', paymentsRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

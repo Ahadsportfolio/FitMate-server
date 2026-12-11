@@ -246,6 +246,36 @@ router.get('/bookings', async (req, res, next) => {
   }
 });
 
+router.get('/payments', async (_req, res, next) => {
+  try {
+    const { payments } = await getCollections();
+    const [items, revenueRows] = await Promise.all([
+      payments.find({}).sort({ paidAt: -1 }).toArray(),
+      payments
+        .aggregate([
+          { $match: { paymentStatus: 'paid' } },
+          {
+            $group: {
+              _id: null,
+              totalRevenue: { $sum: { $ifNull: ['$amount', 0] } },
+            },
+          },
+        ])
+        .toArray(),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        payments: items,
+        totalRevenue: Number(revenueRows[0]?.totalRevenue) || 0,
+      },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 router.get('/stats', async (_req, res, next) => {
   try {
     const { users, services, bookings, payments } = await getCollections();
