@@ -7,6 +7,8 @@ import { verifyToken } from './middlewares/auth.js';
 import { ApiError, errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 import servicesRouter from './routes/services.js';
 import bookingsRouter from './routes/bookings.js';
+import usersRouter from './routes/users.js';
+import statsRouter from './routes/stats.js';
 
 const app = express();
 
@@ -60,6 +62,8 @@ app.get('/api/auth/me', verifyToken, (req, res) => {
 
 app.use('/api/services', servicesRouter);
 app.use('/api/bookings', bookingsRouter);
+app.use('/api/users', usersRouter);
+app.use('/api/stats', statsRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
