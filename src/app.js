@@ -6,6 +6,7 @@ import morgan from 'morgan';
 import { verifyToken } from './middlewares/auth.js';
 import { ApiError, errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 import servicesRouter from './routes/services.js';
+import bookingsRouter from './routes/bookings.js';
 
 const app = express();
 
@@ -58,6 +59,7 @@ app.get('/api/auth/me', verifyToken, (req, res) => {
 });
 
 app.use('/api/services', servicesRouter);
+app.use('/api/bookings', bookingsRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
