@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
+    "make-admin": "node scripts/make-admin.js",
     "seed:demo": "node scripts/seed-demo-services.js"
   },
   "keywords": [
