@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import { verifyToken } from './middlewares/auth.js';
 import { ApiError, errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
+import servicesRouter from './routes/services.js';
 
 const app = express();
 
@@ -55,6 +56,8 @@ app.get('/api/auth/me', verifyToken, (req, res) => {
     data: req.user,
   });
 });
+
+app.use('/api/services', servicesRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
