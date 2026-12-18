@@ -2,7 +2,7 @@
 
 **Project Name:** FixMate — Verified Device & Appliance Repair Booking Platform (Backend API)  
 **Purpose:** Express.js (ESM) REST API powering service discovery, technician service CRUD, role-enforced repair booking pipelines, admin moderation, analytics, and Stripe Checkout + Webhook payment processing on MongoDB.  
-**Live URL:** `<pending-vercel-deployment-url>`
+**Live URL:** https://fitmate-server.vercel.app/
 
 ## Demo Credentials
 > Do not commit real secrets. Set these accounts using `npm run seed:demo` (local) or sign up + `npm run make-admin -- admin@fixmate-demo.com`.

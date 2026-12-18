@@ -16,11 +16,19 @@ import webhooksRouter from './routes/webhooks.js';
 const app = express();
 
 function parseAllowedOrigins() {
-  const raw = process.env.CORS_ORIGINS || process.env.CLIENT_URL || 'http://localhost:3000';
-  return raw
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean);
+  const candidates = [
+    ...(process.env.CORS_ORIGINS?.split(',') ?? []),
+    process.env.CLIENT_URL,
+    'http://localhost:3000',
+    'https://fixmate-client-mu-dusky.vercel.app',
+  ];
+  return Array.from(
+    new Set(
+      candidates
+        .map((origin) => origin?.trim().replace(/\/+$/, ''))
+        .filter(Boolean)
+    )
+  );
 }
 
 app.use(helmet());
