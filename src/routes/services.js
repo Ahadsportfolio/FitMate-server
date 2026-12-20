@@ -21,6 +21,11 @@ const SERVICE_FIELDS = [
   'serviceArea',
 ];
 const SERVICE_FIELD_SET = new Set(SERVICE_FIELDS);
+const SERVICE_IMAGE_HOSTS = new Set([
+  'i.ibb.co',
+  'i.ibb.co.com',
+  'images.unsplash.com',
+]);
 const REQUIRED_SERVICE_FIELDS = [
   'title',
   'category',
@@ -101,9 +106,9 @@ function parseServiceFields(body, { partial = false } = {}) {
         }
         if (
           imageUrl.protocol !== 'https:' ||
-          !['i.ibb.co', 'i.ibb.co.com'].includes(imageUrl.hostname)
+          !SERVICE_IMAGE_HOSTS.has(imageUrl.hostname)
         ) {
-          throw new ApiError(400, 'Image URL must be an ImgBB HTTPS URL');
+          throw new ApiError(400, 'Image URL must use an approved HTTPS image host');
         }
         fields.image = imageUrl.toString();
         break;
