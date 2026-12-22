@@ -4,14 +4,23 @@
 **Purpose:** Express.js (ESM) REST API powering service discovery, technician service CRUD, role-enforced repair booking pipelines, admin moderation, analytics, and Stripe Checkout + Webhook payment processing on MongoDB.  
 **Live URL:** https://fitmate-server.vercel.app/
 
-## Demo Credentials
-> Do not commit real secrets. Set these accounts using `npm run seed:demo` (local) or sign up + `npm run make-admin -- admin@fixmate-demo.com`.
+## Submission Details
+- **Admin Email:** `admin@fixmate-demo.com`
+- **Admin Password:** `Admin@123`
+- **Technician Email:** `rahim.tech@fixmate-demo.com`
+- **Technician Password:** `Tech@1234`
+- **Customer Email:** `customer@fixmate-demo.com`
+- **Customer Password:** `Customer@123`
+- **Live Site Link:** https://fixmate-client-mu-dusky.vercel.app/
+- **GitHub Repository (Server):** https://github.com/Ahadsportfolio/FitMate-server
+- **GitHub Repository (Client):** https://github.com/Ahadsportfolio/FixMate-client
 
-- **Admin:** `admin@fixmate-demo.com` / `Admin@123`
-- **Technician 1:** `rahim.tech@fixmate-demo.com` / `Tech@1234`
-- **Technician 2:** `sumaiya.tech@fixmate-demo.com` / `Tech@1234`
-- **Customer 1:** `customer@fixmate-demo.com` / `Customer@123`
-- **Customer 2:** `nadia.customer@fixmate-demo.com` / `Customer@123`
+These demo logins were verified against the `fixmate` database. The live site
+responds, but hosted sign-in still depends on the Vercel projects using the
+matching database environment configuration.
+
+Do not use these demo credentials for personal accounts. Create additional
+accounts with the local/test-only seed tooling when needed.
 
 ## Key Features
 - **MongoDB-driven Public Service Search, Filter, Sort & Pagination:** `GET /api/services` supports `q`, `category`, `mode`, `sort` (`newest`, `price_asc`, `price_desc`), `page`, and `limit` using escaped regex queries.
