@@ -60,6 +60,7 @@ export async function recordPayment(session) {
       ? session.payment_intent
       : session.payment_intent?.id || session.id;
 
+  const paidAt = new Date();
   const paymentDoc = {
     bookingId: String(booking._id),
     serviceTitle: booking.serviceTitle,
@@ -72,7 +73,7 @@ export async function recordPayment(session) {
     transactionId,
     stripeSessionId: session.id,
     paymentStatus: 'paid',
-    paidAt: new Date(),
+    paidAt,
   };
 
   let savedPayment;
@@ -94,7 +95,13 @@ export async function recordPayment(session) {
 
   await bookings.updateOne(
     { _id: booking._id, paymentStatus: 'unpaid' },
-    { $set: { paymentStatus: 'paid', updatedAt: new Date() } }
+    {
+      $set: {
+        paymentStatus: 'paid',
+        paidAt: savedPayment?.paidAt || paidAt,
+        updatedAt: paidAt,
+      },
+    }
   );
 
   return savedPayment;
